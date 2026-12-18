@@ -13,13 +13,26 @@ async function loadSummaryData() {
 }
 
 /**
+ * Converts a camelCase status from the database (e.g. "inProgress") into the
+ * hyphenated column id used by the board (e.g. "in-progress").
+ *
+ * @param {string} status - The status as stored in the database.
+ * @returns {string} The normalized status.
+ */
+function normalizeStatus(status) {
+    if (status === 'inProgress') return 'in-progress';
+    if (status === 'awaitFeedback') return 'await-feedback';
+    return status;
+}
+
+/**
  * Counts all tasks that currently sit in a given board column.
  *
  * @param {string} status - The status to count, for example "todo" or "done".
  * @returns {number} The number of tasks carrying that status.
  */
 function countTasksByStatus(status) {
-    return tasks.filter(task => task.status === status).length;
+    return tasks.filter(task => normalizeStatus(task.status) === status).length;
 }
 
 /**
