@@ -178,9 +178,8 @@ async function submitTaskData(event) {
     event.preventDefault();
     if (!checkForm(addTaskFields)) return;
     let task = getTaskData();
-    let tasks = await getNextTaskId();
-    let nextId = Object.keys(tasks).length + 1;
-    postTask(`/tasks/${nextId}`, task);
+    let nextId = await getNextBoardTaskId();
+    await postTask(`tasks/${nextId}`, task);
     showToast("Task added to Board", 2000, 'assets/icons/navbar/board_img.svg')
     resetTask();
     setTimeout(() => window.location.href = "board.html", 2000);

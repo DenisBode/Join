@@ -78,16 +78,28 @@ async function deleteContacts(id) {
 }
 
 /**
- * Loads all tasks from the database. The caller derives the next task id
- * from the number of entries, which is where the function name comes from.
+ * Determines the next free task id by taking the highest existing number and
+ * adding one. Used by the Add Task page and the board's Add Task dialog.
  *
- * @returns {Promise<Object>} All tasks in JSON format from the database, keyed by task id.
+ * @returns {Promise<string>} The next id, e.g. 'task7'. 'task1' if no tasks exist.
+ * @throws {Error} If the tasks cannot be loaded.
  */
-async function getNextTaskId() {
-    let response = await fetch(baseUrl + "tasks.json");
-    let tasks = await response.json();
+async function getNextBoardTaskId() {
+    const tasks = await requireBoardJson('tasks.json', 'Firebase load tasks failed');
+    if (!tasks || typeof tasks !== 'object') return 'task1';
+    const ids = Object.keys(tasks).map(extractTaskNumber).filter(num => num > 0);
+    return 'task' + (ids.length === 0 ? 1 : Math.max(...ids) + 1);
+}
 
-    return tasks
+/**
+ * Reads the number out of a task key, e.g. 'task12' yields 12.
+ *
+ * @param {string} key - Database key of a task.
+ * @returns {number} The number, or 0 if the key does not follow the task<n> pattern.
+ */
+function extractTaskNumber(key) {
+    const match = key.match(/^task(\d+)$/);
+    return match ? Number(match[1]) : 0;
 }
 
 /**
